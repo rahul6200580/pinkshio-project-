@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PinkShop - Premium E-Commerce Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .product-card { 
+            transition: all 0.3s ease; 
+            border: 1px solid #e5e7eb;
+            position: relative;
+            overflow: hidden;
+        }
+        .product-card:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            border-color: #8b5cf6;
+        }
+        
+        .product-image-container {
+            position: relative;
+            overflow: hidden;
+            height: 250px;
+        }
+        
+        .product-images {
+            display: flex;
+            transition: transform 0.5s ease;
+            height: 100%;
+        }
+        
+        .product-image {
+            min-width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .image-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .product-card:hover .image-nav {
+            opacity: 1;
+        }
+        
+        .image-nav.prev { left: 10px; }
+        .image-nav.next { right: 10px; }
+        
+        .image-indicators {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+        }
+        
+        .indicator {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .indicator.active {
+            background: white;
+        }
+        
+        .discount-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #ff4444;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 2;
+        }
+        
+        .offer-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: bold;
+            z-index: 2;
+        }
+        
+        .special-price { background: #ff9800; color: white; }
+        .hot-deal { background: #f44336; color: white; }
+        .bank-offer { background: #2196f3; color: white; }
+        .buy-more { background: #4caf50; color: white; }
+        
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+        }
+        
+        .stars {
+            color: #ffc107;
+        }
+        
+        .filter-sidebar {
+            background: white;
+            border-right: 1px solid #e5e7eb;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+            position: sticky;
+            top: 80px;
+        }
+        
+        .filter-section {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px;
+        }
+        
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            font-size: 14px;
+            color: #374151;
+        }
+        
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 0;
+            cursor: pointer;
+        }
+        
+        .filter-option:hover {
+            color: #8b5cf6;
+        }
+        
+        .price-input {
+            width: 80px;
+            padding: 4px 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .modal { 
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.5); 
+        }
+        
+        .modal-content { 
+            background-color: white; 
+            margin: 2% auto; 
+            padding: 20px; 
+            border-radius: 10px; 
+            width: 90%; 
+            max-width: 900px; 
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .chat-widget { 
+            position: fixed; 
+            bottom: 20px; 
+            right: 20px; 
+            z-index: 999; 
+        }
+        
+        .notification { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            z-index: 1001; 
+            padding: 15px; 
+            border-radius: 5px; 
+            color: white; 
+        }
+        
+        .success { background-color: #10b981; }
+        .error { background-color: #ef4444; }
+        .admin-panel { display: none; }
+        
+        .cart-count { 
+            position: absolute; 
+            top: -8px; 
+            right: -8px; 
+            background: #ef4444; 
+            color: white; 
+            border-radius: 50%; 
+            width: 20px; 
+            height: 20px; 
+            font-size: 12px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        
+        .top-slider {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            padding: 20px 0;
+            overflow: hidden;
+        }
+        
+        .slider-track {
+            display: flex;
+            animation: slide 20s linear infinite;
+            gap: 30px;
+        }
+        
+        .slider-item {
+            min-width: 300px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        @keyframes slide {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+        
+        .brand-filter {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .sort-dropdown {
+            min-width: 200px;
+        }
+        
+        .wishlist-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 3;
+        }
+        
+        .wishlist-btn:hover {
+            background: #ff4444;
+            color: white;
+        }
+        
+        .wishlist-btn.active {
+            background: #ff4444;
+            color: white;
+        }
+        
+        .product-detail-images {
+            position: relative;
+        }
+        
+        .main-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        
+        .thumbnail-images {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+        
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+        
+        .thumbnail.active {
+            border-color: #8b5cf6;
+        }
+        
+        .recommendation-section {
+            background: #f8fafc;
+            padding: 30px 0;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Top Promotional Slider -->
+    <div class="top-slider">
+        <div class="slider-track">
+            <div class="slider-item">
+                <h4 class="font-bold text-purple-600">🎉 Mega Sale - Up to 80% OFF</h4>
+                <p class="text-sm">On Electronics & Fashion</p>
+            </div>
+            <div class="slider-item">
+                <h4 class="font-bold text-green-600">🚚 Free Delivery</h4>
+                <p class="text-sm">On orders above ₹500</p>
+            </div>
+            <div class="slider-item">
+                <h4 class="font-bold text-blue-600">💳 Bank Offers</h4>
+                <p class="text-sm">Extra 10% off with SBI Cards</p>
+            </div>
+            <div class="slider-item">
+                <h4 class="font-bold text-orange-600">⚡ Flash Sale</h4>
+                <p class="text-sm">Limited time offers</p>
+            </div>
+            <div class="slider-item">
+                <h4 class="font-bold text-red-600">🔥 Hot Deals</h4>
+                <p class="text-sm">Best prices guaranteed</p>
+            </div>
+            <div class="slider-item">
+                <h4 class="font-bold text-purple-600">🎉 Mega Sale - Up to 80% OFF</h4>
+                <p class="text-sm">On Electronics & Fashion</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-3xl font-bold text-purple-600">🛍️ PinkShop</h1>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="#" onclick="showSection('home')" class="text-gray-700 hover:text-purple-600">Home</a>
+                        <a href="#" onclick="showSection('products')" class="text-gray-700 hover:text-purple-600">Products</a>
+                        <a href="#" onclick="showSection('about')" class="text-gray-700 hover:text-purple-600">About</a>
+                        <a href="#" onclick="showSection('contact')" class="text-gray-700 hover:text-purple-600">Contact</a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="🎤 Voice Search Available" class="px-4 py-2 border rounded-lg w-64">
+                        <button onclick="startVoiceSearch()" class="absolute right-2 top-2 text-purple-600">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="relative">
+                        <button onclick="toggleCart()" class="text-gray-700 hover:text-purple-600">
+                            <i class="fas fa-shopping-cart text-xl"></i>
+                            <span id="cartCount" class="cart-count">0</span>
+                        </button>
+                    </div>
+                    
+                    <div class="relative">
+                        <button onclick="toggleWishlist()" class="text-gray-700 hover:text-purple-600">
+                            <i class="fas fa-heart text-xl"></i>
+                            <span id="wishlistCount" class="cart-count">0</span>
+                        </button>
+                    </div>
+                    
+                    <div id="authButtons">
+                        <button onclick="showModal('loginModal')" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700">Login</button>
+                        <button onclick="showModal('registerModal')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">Register</button>
+                    </div>
+                    
+                    <div id="userMenu" style="display: none;">
+                        <span id="userName" class="text-gray-700"></span>
+                        <button onclick="logout()" class="ml-2 text-red-600">Logout</button>
+                        <button id="adminBtn" onclick="showAdminPanel()" class="ml-2 bg-red-600 text-white px-3 py-1 rounded" style="display: none;">Admin</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="homeSection" class="section">
+        <!-- Hero Banner -->
+        <div class="gradient-bg text-white py-20">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <h2 class="text-5xl font-bold mb-4">Welcome to PinkShop</h2>
+                <p class="text-xl mb-8">Premium Quality Products with AI-Powered Shopping Experience</p>
+                <button onclick="showSection('products')" class="bg-white text-purple-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100">Shop Now</button>
+            </div>
+        </div>
+
+        <!-- Recommendation Section -->
+        <div class="recommendation-section">
+            <div class="max-w-7xl mx-auto px-4">
+                <h3 class="text-3xl font-bold text-center mb-8">🔥 Trending Products</h3>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div id="trendingCarousel" class="carousel slide" data-bs-ride="carousel">
+                            <div class="carousel-inner" id="trendingProducts">
+                                <!-- Trending products will be loaded here -->
+                            </div>
+                            <button class="carousel-control-prev" type="button" data-bs-target="#trendingCarousel" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon"></span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#trendingCarousel" data-bs-slide="next">
+                                <span class="carousel-control-next-icon"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="productsSection" class="section" style="display: none;">
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Filters Sidebar -->
+                <div class="col-md-3">
+                    <div class="filter-sidebar">
+                        <div class="p-3 border-bottom">
+                            <h5 class="mb-0">Filters</h5>
+                            <button onclick="clearAllFilters()" class="btn btn-link p-0 text-decoration-none">Clear all</button>
+                        </div>
+                        
+                        <!-- Categories -->
+                        <div class="filter-section">
+                            <div class="filter-title">Categories</div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="cat-clothing" value="clothing" onchange="applyFilters()">
+                                <label for="cat-clothing">Clothing</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="cat-electronics" value="electronics" onchange="applyFilters()">
+                                <label for="cat-electronics">Electronics</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="cat-home" value="home" onchange="applyFilters()">
+                                <label for="cat-home">Home & Kitchen</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="cat-books" value="books" onchange="applyFilters()">
+                                <label for="cat-books">Books</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="cat-sports" value="sports" onchange="applyFilters()">
+                                <label for="cat-sports">Sports</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="cat-luggage" value="luggage" onchange="applyFilters()">
+                                <label for="cat-luggage">Luggage & Travel</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Price -->
+                        <div class="filter-section">
+                            <div class="filter-title">Price</div>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <input type="number" id="minPrice" placeholder="Min" class="price-input">
+                                <span>to</span>
+                                <input type="number" id="maxPrice" placeholder="Max" class="price-input">
+                                <button onclick="applyPriceFilter()" class="btn btn-sm btn-outline-primary">Go</button>
+                            </div>
+                            <div class="filter-option">
+                                <input type="radio" name="priceRange" value="0-500" onchange="applyFilters()">
+                                <label>Under ₹500</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="radio" name="priceRange" value="500-1000" onchange="applyFilters()">
+                                <label>₹500 - ₹1000</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="radio" name="priceRange" value="1000-5000" onchange="applyFilters()">
+                                <label>₹1000 - ₹5000</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="radio" name="priceRange" value="5000-999999" onchange="applyFilters()">
+                                <label>₹5000+</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Brand -->
+                        <div class="filter-section">
+                            <div class="filter-title">Brand</div>
+                            <div class="brand-filter">
+                                <div class="filter-option">
+                                    <input type="checkbox" id="brand-provogue" value="PROVOGUE" onchange="applyFilters()">
+                                    <label for="brand-provogue">PROVOGUE</label>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="brand-sony" value="Sony" onchange="applyFilters()">
+                                    <label for="brand-sony">Sony</label>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="brand-killer" value="KILLER" onchange="applyFilters()">
+                                    <label for="brand-killer">KILLER</label>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="brand-apple" value="Apple" onchange="applyFilters()">
+                                    <label for="brand-apple">Apple</label>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="brand-nike" value="Nike" onchange="applyFilters()">
+                                    <label for="brand-nike">Nike</label>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="brand-safari" value="SAFARI" onchange="applyFilters()">
+                                    <label for="brand-safari">SAFARI</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Discount -->
+                        <div class="filter-section">
+                            <div class="filter-title">Discount</div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="discount-70" value="70" onchange="applyFilters()">
+                                <label for="discount-70">70% or more</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="discount-50" value="50" onchange="applyFilters()">
+                                <label for="discount-50">50% or more</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="discount-30" value="30" onchange="applyFilters()">
+                                <label for="discount-30">30% or more</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="discount-10" value="10" onchange="applyFilters()">
+                                <label for="discount-10">10% or more</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Customer Ratings -->
+                        <div class="filter-section">
+                            <div class="filter-title">Customer Ratings</div>
+                            <div class="filter-option">
+                                <input type="radio" name="rating" value="4" onchange="applyFilters()">
+                                <label>4★ & above</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="radio" name="rating" value="3" onchange="applyFilters()">
+                                <label>3★ & above</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="radio" name="rating" value="2" onchange="applyFilters()">
+                                <label>2★ & above</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="radio" name="rating" value="1" onchange="applyFilters()">
+                                <label>1★ & above</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Offers -->
+                        <div class="filter-section">
+                            <div class="filter-title">Offers</div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="offer-special" value="Special Price" onchange="applyFilters()">
+                                <label for="offer-special">Special Price</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="offer-buy-more" value="Buy More, Save More" onchange="applyFilters()">
+                                <label for="offer-buy-more">Buy More, Save More</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="offer-hot" value="Hot Deal" onchange="applyFilters()">
+                                <label for="offer-hot">Hot Deal</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="offer-bank" value="Bank Offer" onchange="applyFilters()">
+                                <label for="offer-bank">Bank Offer</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Products Grid -->
+                <div class="col-md-9">
+                    <div class="p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h4>Products</h4>
+                                <small class="text-muted">Showing <span id="productCount">0</span> of <span id="totalProducts">0</span> products</small>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-outline-secondary dropdown-toggle sort-dropdown" type="button" data-bs-toggle="dropdown">
+                                    Sort By
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#" onclick="sortProducts('relevance')">Relevance</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="sortProducts('price-low')">Price -- Low to High</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="sortProducts('price-high')">Price -- High to Low</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="sortProducts('rating')">Customer Rating</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="sortProducts('discount')">Discount</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="sortProducts('newest')">Newest First</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div id="productsGrid" class="row g-4">
+                            <!-- Products will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="aboutSection" class="section" style="display: none;">
+        <div class="max-w-4xl mx-auto px-4 py-16">
+            <div class="text-center mb-12">
+                <div class="w-32 h-32 mx-auto mb-6 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full flex items-center justify-content-center text-white text-4xl font-bold">
+                    RP
+                </div>
+                <h2 class="text-4xl font-bold mb-4">About Mr. Rahul Pandit</h2>
+                <p class="text-xl text-gray-600 mb-8">Founder & CEO of PinkShop</p>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                <h3 class="text-2xl font-bold mb-4">Full Stack Developer & Entrepreneur</h3>
+                <p class="text-gray-700 mb-6">
+                    Welcome to PinkShop! I'm Rahul Pandit, a passionate full-stack developer and the founder of this innovative e-commerce platform. 
+                    With expertise in modern web technologies and AI integration, I've built PinkShop to revolutionize online shopping experience.
+                </p>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <h4 class="font-semibold mb-2">Technical Expertise:</h4>
+                        <ul class="text-gray-700 space-y-1">
+                            <li>• Frontend: React, Vue.js, HTML5, CSS3</li>
+                            <li>• Backend: Node.js, Python, PHP</li>
+                            <li>• Database: MongoDB, MySQL, PostgreSQL</li>
+                            <li>• AI/ML: TensorFlow, OpenAI Integration</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-2">Contact Information:</h4>
+                        <ul class="text-gray-700 space-y-1">
+                            <li>📧 Rahulpandit.vgu2025@gmail.com</li>
+                            <li>📱 +91 6200580619</li>
+                            <li>📱 +91 7484803176</li>
+                            <li>🔗 <a href="https://www.linkedin.com/in/mr-rahul-pandit-829226262" class="text-blue-600">LinkedIn Profile</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="bg-purple-50 p-6 rounded-lg">
+                    <h4 class="font-semibold mb-2">Vision:</h4>
+                    <p class="text-gray-700">
+                        My vision is to create a comprehensive e-commerce ecosystem similar to Wikipedia's approach to knowledge sharing, 
+                        but for online shopping. PinkShop combines cutting-edge AI technology with robust cybersecurity to provide 
+                        a safe, intelligent, and user-friendly shopping experience for everyone.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contactSection" class="section" style="display: none;">
+        <div class="max-w-4xl mx-auto px-4 py-16">
+            <h2 class="text-3xl font-bold text-center mb-12">Contact Us</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold mb-4">Get in Touch</h3>
+                    <form onsubmit="submitContact(event)">
+                        <div class="mb-4">
+                            <input type="text" placeholder="Your Name" class="w-full px-4 py-2 border rounded-lg" required>
+                        </div>
+                        <div class="mb-4">
+                            <input type="email" placeholder="Your Email" class="w-full px-4 py-2 border rounded-lg" required>
+                        </div>
+                        <div class="mb-4">
+                            <textarea placeholder="Your Message" rows="4" class="w-full px-4 py-2 border rounded-lg" required></textarea>
+                        </div>
+                        <button type="submit" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700">Send Message</button>
+                    </form>
+                </div>
+                
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold mb-4">Contact Information</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-envelope text-purple-600 mr-3"></i>
+                            <span>Rahulpandit.vgu2025@gmail.com</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-phone text-purple-600 mr-3"></i>
+                            <span>+91 6200580619</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-phone text-purple-600 mr-3"></i>
+                            <span>+91 7484803176</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fab fa-linkedin text-purple-600 mr-3"></i>
+                            <a href="https://www.linkedin.com/in/mr-rahul-pandit-829226262" class="text-blue-600">LinkedIn Profile</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            <h2 class="text-2xl font-bold mb-4">Login to PinkShop</h2>
+            <form onsubmit="login(event)">
+                <div class="mb-4">
+                    <input type="email" id="loginEmail" placeholder="Email" class="w-full px-4 py-2 border rounded-lg" required>
+                </div>
+                <div class="mb-4">
+                    <input type="password" id="loginPassword" placeholder="Password" class="w-full px-4 py-2 border rounded-lg" required>
+                </div>
+                <button type="submit" class="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700">Login</button>
+            </form>
+            <p class="mt-4 text-center">Don't have an account? <a href="#" onclick="closeModal('loginModal'); showModal('registerModal')" class="text-purple-600">Register here</a></p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('registerModal')">&times;</span>
+            <h2 class="text-2xl font-bold mb-4">Register for PinkShop</h2>
+            <form onsubmit="register(event)">
+                <div class="mb-4">
+                    <input type="text" id="regName" placeholder="Full Name" class="w-full px-4 py-2 border rounded-lg" required>
+                </div>
+                <div class="mb-4">
+                    <input type="email" id="regEmail" placeholder="Email" class="w-full px-4 py-2 border rounded-lg" required>
+                </div>
+                <div class="mb-4">
+                    <input type="tel" id="regPhone" placeholder="Mobile Number" class="w-full px-4 py-2 border rounded-lg" required>
+                </div>
+                <div class="mb-4">
+                    <input type="password" id="regPassword" placeholder="Password" class="w-full px-4 py-2 border rounded-lg" required>
+                </div>
+                <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- OTP Modal -->
+    <div id="otpModal" class="modal">
+        <div class="modal-content">
+            <h2 class="text-2xl font-bold mb-4">Enter OTP</h2>
+            <p class="mb-4">We've sent a 6-digit OTP to your mobile number</p>
+            <form onsubmit="verifyOTP(event)">
+                <div class="mb-4">
+                    <input type="text" id="otpInput" placeholder="Enter 6-digit OTP" maxlength="6" class="w-full px-4 py-2 border rounded-lg text-center text-2xl" required>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">Verify OTP</button>
+            </form>
+            <p class="mt-4 text-center">Didn't receive OTP? <a href="#" onclick="resendOTP()" class="text-blue-600">Resend</a></p>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('productModal')">&times;</span>
+            <div id="productDetail">
+                <!-- Product details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('cartModal')">&times;</span>
+            <h2 class="text-2xl font-bold mb-4">Shopping Cart</h2>
+            <div id="cartItems">
+                <!-- Cart items will be loaded here -->
+            </div>
+            <div class="mt-6 pt-4 border-t">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-xl font-bold">Total: ₹<span id="cartTotal">0</span></span>
+                </div>
+                <button onclick="proceedToCheckout()" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wishlist Modal -->
+    <div id="wishlistModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('wishlistModal')">&times;</span>
+            <h2 class="text-2xl font-bold mb-4">My Wishlist</h2>
+            <div id="wishlistItems">
+                <!-- Wishlist items will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('checkoutModal')">&times;</span>
+            <h2 class="text-2xl font-bold mb-4">Checkout</h2>
+            
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold mb-2">Delivery Address</h3>
+                <textarea id="deliveryAddress" placeholder="Enter your complete address" class="w-full px-4 py-2 border rounded-lg" rows="3" required></textarea>
+            </div>
+            
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold mb-4">Payment Method</h3>
+                <div class="space-y-3">
+                    <label class="flex items-center">
+                        <input type="radio" name="payment" value="gpay" class="mr-2">
+                        <span>💳 Google Pay</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="radio" name="payment" value="phonepe" class="mr-2">
+                        <span>📱 PhonePe</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="radio" name="payment" value="paytm" class="mr-2">
+                        <span>💰 Paytm</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="radio" name="payment" value="upi" class="mr-2">
+                        <span>🏦 UPI Transfer</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="radio" name="payment" value="cod" class="mr-2">
+                        <span>💵 Cash on Delivery</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div id="upiDetails" style="display: none;" class="mb-6 p-4 bg-gray-50 rounded-lg">
+                <h4 class="font-semibold mb-2">UPI Payment Details</h4>
+                <p><strong>Account Holder:</strong> Mr. Rahul Pandit</p>
+                <p><strong>Bank:</strong> Punjab National Bank</p>
+                <p><strong>Account Number:</strong> [Protected for Demo]</p>
+                <p><strong>IFSC Code:</strong> PUNB0499200</p>
+                <p><strong>MICR Code:</strong> 843024002</p>
+                <div class="mt-4 p-4 bg-white border-2 border-dashed border-gray-300 text-center">
+                    <p class="text-sm text-gray-600">QR Code Scanner</p>
+                    <div class="w-32 h-32 mx-auto bg-gray-200 flex items-center justify-center mt-2">
+                        <i class="fas fa-qrcode text-4xl text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-xl font-bold">Total Amount: ₹<span id="checkoutTotal">0</span></span>
+            </div>
+            
+            <button onclick="placeOrder()" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700">Place Order</button>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="admin-panel fixed inset-0 bg-white z-50 overflow-y-auto">
+        <div class="max-w-6xl mx-auto p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold">Admin Panel</h2>
+                <button onclick="hideAdminPanel()" class="bg-red-600 text-white px-4 py-2 rounded">Close</button>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold mb-4">Add New Product</h3>
+                    <form onsubmit="addProduct(event)">
+                        <div class="mb-4">
+                            <input type="text" id="productName" placeholder="Product Name" class="w-full px-4 py-2 border rounded-lg" required>
+                        </div>
+                        <div class="mb-4">
+                            <input type="number" id="productPrice" placeholder="Price (₹)" class="w-full px-4 py-2 border rounded-lg" required>
+                        </div>
+                        <div class="mb-4">
+                            <input type="number" id="productOriginalPrice" placeholder="Original Price (₹)" class="w-full px-4 py-2 border rounded-lg" required>
+                        </div>
+                        <div class="mb-4">
+                            <select id="productCategory" class="w-full px-4 py-2 border rounded-lg" required>
+                                <option value="">Select Category</option>
+                                <option value="clothing">Clothing</option>
+                                <option value="electronics">Electronics</option>
+                                <option value="home">Home & Kitchen</option>
+                                <option value="books">Books</option>
+                                <option value="sports">Sports</option>
+                                <option value="luggage">Luggage & Travel</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <input type="text" id="productBrand" placeholder="Brand" class="w-full px-4 py-2 border rounded-lg" required>
+                        </div>
+                        <div class="mb-4">
+                            <textarea id="productDescription" placeholder="Product Description" class="w-full px-4 py-2 border rounded-lg" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <input type="url" id="productImage1" placeholder="Product Image 1 URL" class="w-full px-4 py-2 border rounded-lg" required>
+                        </div>
+                        <div class="mb-4">
+                            <input type="url" id="productImage2" placeholder="Product Image 2 URL" class="w-full px-4 py-2 border rounded-lg">
+                        </div>
+                        <div class="mb-4">
+                            <input type="url" id="productImage3" placeholder="Product Image 3 URL" class="w-full px-4 py-2 border rounded-lg">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">Add Product</button>
+                    </form>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold mb-4">Manage Products</h3>
+                    <div id="adminProductsList" class="space-y-2 max-h-96 overflow-y-auto">
+                        <!-- Admin products list will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chatbot -->
+    <div class="chat-widget">
+        <button onclick="toggleChatbot()" class="bg-blue-600 text-white p-4 rounded-full shadow-lg hover:bg-blue-700">
+            <i class="fas fa-robot text-xl"></i>
+        </button>
+        
+        <div id="chatbotWindow" style="display: none;" class="bg-white rounded-lg shadow-xl w-80 h-96 mb-4 flex flex-col">
+            <div class="bg-blue-600 text-white p-4 rounded-t-lg">
+                <h4 class="font-bold">🤖 PinkShop AI Assistant</h4>
+            </div>
+            <div id="chatMessages" class="flex-1 p-4 overflow-y-auto">
+                <div class="bg-gray-100 p-2 rounded mb-2">
+                    Hello! I'm your AI shopping assistant. How can I help you today?
+                </div>
+            </div>
+            <div class="p-4 border-t">
+                <div class="flex">
+                    <input type="text" id="chatInput" placeholder="Ask me anything..." class="flex-1 px-3 py-2 border rounded-l-lg">
+                    <button onclick="sendChatMessage()" class="bg-blue-600 text-white px-4 py-2 rounded-r-lg">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">🛍️ PinkShop</h3>
+                    <p class="text-gray-300">Premium e-commerce platform with AI-powered shopping experience.</p>
+                    <div class="mt-4">
+                        <p class="text-sm">Registered Office Address:</p>
+                        <p class="text-sm">Rahul Store Private Limited,</p>
+                        <p class="text-sm">Bailey Road, Patna, Bihar,</p>
+                        <p class="text-sm">Pin Code: 800014-15, India</p>
+                        <p class="text-sm">CIN: U51109BR2024PTC066107</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">ABOUT</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" onclick="showSection('contact')" class="hover:text-white">Contact Us</a></li>
+                        <li><a href="#" onclick="showSection('about')" class="hover:text-white">About Us</a></li>
+                        <li><a href="#" class="hover:text-white">Careers</a></li>
+                        <li><a href="#" class="hover:text-white">Rahul Store Stories</a></li>
+                        <li><a href="#" class="hover:text-white">Press</a></li>
+                        <li><a href="#" class="hover:text-white">Corporate Information</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">HELP</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-white">Payments</a></li>
+                        <li><a href="#" class="hover:text-white">Shipping</a></li>
+                        <li><a href="#" class="hover:text-white">Cancellation & Returns</a></li>
+                        <li><a href="#" class="hover:text-white">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white">Report Infringement</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">CONSUMER POLICY</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-white">Cancellation & Returns</a></li>
+                        <li><a href="#" class="hover:text-white">Terms Of Use</a></li>
+                        <li><a href="#" class="hover:text-white">Security</a></li>
+                        <li><a href="#" class="hover:text-white">Privacy</a></li>
+                        <li><a href="#" class="hover:text-white">Sitemap</a></li>
+                        <li><a href="#" class="hover:text-white">Grievance Redressal</a></li>
+                        <li><a href="#" class="hover:text-white">EPR Compliance</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8">
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div>
+                        <h4 class="font-bold mb-4">Mail Us:</h4>
+                        <p class="text-gray-300 text-sm">
+                            Rahul Store Private Limited,<br>
+                            Bailey Road,<br>
+                            Patna, Bihar,<br>
+                            Pin Code: 800014-15,<br>
+                            India
+                        </p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold mb-4">Social</h4>
+                        <div class="flex space-x-4">
+                            <a href="https://www.linkedin.com/in/mr-rahul-pandit-829226262" class="text-2xl hover:text-blue-400">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="text-2xl hover:text-blue-400">
+                                <i class="fab fa-facebook"></i>
+                            </a>
+                            <a href="#" class="text-2xl hover:text-pink-400">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="text-2xl hover:text-blue-400">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold mb-4">Contact</h4>
+                        <ul class="space-y-2 text-gray-300">
+                            <li>📧 Rahulpandit.vgu2025@gmail.com</li>
+                            <li>📱 +91 6200580619</li>
+                            <li>📱 +91 7484803176</li>
+                        </ul>
+                        <div class="mt-4">
+                            <a href="#" onclick="showAdminPanel()" class="bg-red-600 text-white px-3 py-1 rounded text-sm">Admin Panel</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center text-gray-300 mt-8">
+                    <p>&copy; 2024 PinkShop. All rights reserved. Developed by Mr. Rahul Pandit</p>
+                    <p class="text-sm mt-2">Telephone: +91 6200580619 / +91 7484803176</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global Variables
+        let currentUser = null;
+        let products = [];
+        let filteredProducts = [];
+        let cart = [];
+        let wishlist = [];
+        let currentSlide = 0;
+        let isLoggedIn = false;
+        let pendingRegistration = null;
+        let currentImageIndex = {};
+
+        // Enhanced Products Data with Real Product Information
+        const sampleProducts = [
+            {
+                id: 1, 
+                name: "Premium Cotton T-Shirt", 
+                price: 599, 
+                originalPrice: 999,
+                category: "clothing", 
+                brand: "PROVOGUE",
+                images: [
+                    "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400",
+                    "https://images.unsplash.com/photo-1583743814966-8936f37f4678?w=400",
+                    "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=400"
+                ],
+                description: "Comfortable premium cotton t-shirt available in multiple colors",
+                rating: 4.5,
+                reviews: 1250,
+                discount: 40,
+                offers: ["Special Price"],
+                inStock: true
+            },
+            {
+                id: 2, 
+                name: "Wireless Bluetooth Headphones", 
+                price: 2999, 
+                originalPrice: 3999,
+                category: "electronics", 
+                brand: "Sony",
+                images: [
+                    "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400",
+                    "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=400",
+                    "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400"
+                ],
+                description: "High-quality wireless headphones with noise cancellation",
+                rating: 4.8,
+                reviews: 890,
+                discount: 25,
+                offers: ["Hot Deal"],
+                inStock: true
+            },
+            {
+                id: 3, 
+                name: "Casual Jeans", 
+                price: 1299, 
+                originalPrice: 1999,
+                category: "clothing", 
+                brand: "KILLER",
+                images: [
+                    "https://images.unsplash.com/photo-1542272604-787c3835535d?w=400",
+                    "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=400",
+                    "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=400"
+                ],
+                description: "Stylish casual jeans for everyday wear",
+                rating: 4.3,
+                reviews: 567,
+                discount: 35,
+                offers: ["Bank Offer"],
+                inStock: true
+            },
+            {
+                id: 4, 
+                name: "Smart Watch", 
+                price: 2499, 
+                originalPrice: 3124,
+                category: "electronics", 
+                brand: "Apple",
+                images: [
+                    "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400",
+                    "https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400",
+                    "https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?w=400"
+                ],
+                description: "Feature-rich smartwatch with health monitoring",
+                rating: 4.6,
+                reviews: 2340,
+                discount: 20,
+                offers: ["Special Price"],
+                inStock: true
+            },
+            {
+                id: 5, 
+                name: "Running Shoes", 
+                price: 1899, 
+                originalPrice: 2713,
+                category: "sports", 
+                brand: "Nike",
+                images: [
+                    "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400",
+                    "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=400",
+                    "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=400"
+                ],
+                description: "Comfortable running shoes with advanced cushioning",
+                rating: 4.7,
+                reviews: 1890,
+                discount: 30,
+                offers: ["Hot Deal"],
+                inStock: true
+            },
+            {
+                id: 6, 
+                name: "Coffee Maker", 
+                price: 2799, 
+                originalPrice: 3293,
+                category: "home", 
+                brand: "Philips",
+                images: [
+                    "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400",
+                    "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=400",
+                    "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400"
+                ],
+                description: "Automatic coffee maker with programmable settings",
+                rating: 4.4,
+                reviews: 456,
+                discount: 15,
+                offers: ["Bank Offer"],
+                inStock: true
+            },
+            {
+                id: 7, 
+                name: "Hard Body Luggage Set", 
+                price: 2549, 
+                originalPrice: 16735,
+                category: "luggage", 
+                brand: "SAFARI",
+                images: [
+                    "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400",
+                    "https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?w=400",
+                    "https://images.unsplash.com/photo-1586880244386-8b3e34c8382c?w=400"
+                ],
+                description: "Premium hard body luggage set with 4 wheels",
+                rating: 4.5,
+                reviews: 234,
+                discount: 84,
+                offers: ["Hot Deal"],
+                inStock: true
+            },
+            {
+                id: 8, 
+                name: "Cabin Suitcase", 
+                price: 1599, 
+                originalPrice: 7775,
+                category: "luggage", 
+                brand: "SAFARI",
+                images: [
+                    "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?w=400",
+                    "https://images.unsplash.com/photo-1586880244386-8b3e34c8382c?w=400",
+                    "https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?w=400"
+                ],
+                description: "Stylish cabin suitcase with TSA lock",
+                rating: 4.3,
+                reviews: 567,
+                discount: 79,
+                offers: ["Bank Offer"],
+                inStock: true
+            },
+            {
+                id: 9, 
+                name: "Large Check-in Suitcase", 
+                price: 1459, 
+                originalPrice: 6999,
+                category: "luggage", 
+                brand: "METRONAUT",
+                images: [
+                    "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400",
+                    "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?w=400",
+                    "https://images.unsplash.com/photo-1586880244386-8b3e34c8382c?w=400"
+                ],
+                description: "Large check-in suitcase with expandable design",
+                rating: 4.1,
+                reviews: 123,
+                discount: 79,
+                offers: ["Hot Deal"],
+                inStock: true
+            },
+            {
+                id: 10, 
+                name: "Printed Cabin Suitcase", 
+                price: 1519, 
+                originalPrice: 7899,
+                category: "luggage", 
+                brand: "KILLER",
+                images: [
+                    "https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?w=400",
+                    "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?w=400",
+                    "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400"
+                ],
+                description: "Trendy printed cabin suitcase",
+                rating: 4.4,
+                reviews: 345,
+                discount: 80,
+                offers: ["Hot Deal"],
+                inStock: true
+            },
+            {
+                id: 11, 
+                name: "8 Wheels Cabin Suitcase", 
+                price: 1259, 
+                originalPrice: 7499,
+                category: "luggage", 
+                brand: "KILLER",
+                images: [
+                    "https://images.unsplash.com/photo-1586880244386-8b3e34c8382c?w=400",
+                    "https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?w=400",
+                    "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?w=400"
+                ],
+                description: "Ultra-smooth 8 wheels cabin suitcase",
+                rating: 4.6,
+                reviews: 678,
+                discount: 83,
+                offers: ["Hot Deal"],
+                inStock: true
+            },
+            {
+                id: 12, 
+                name: "Geometric Design Suitcase", 
+                price: 1199, 
+                originalPrice: 7700,
+                category: "luggage", 
+                brand: "American Tourister",
+                images: [
+                    "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?w=400",
+                    "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400",
+                    "https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?w=400"
+                ],
+                description: "Lightweight cabin suitcase with geometric design",
+                rating: 4.3,
+                reviews: 234,
+                discount: 84,
+                offers: ["Hot Deal"],
+                inStock: true
+            },
+            {
+                id: 13, 
+                name: "Medium Check-in Suitcase", 
+                price: 2299, 
+                originalPrice: 11390,
+                category: "luggage", 
+                brand: "SAFARI",
+                images: [
+                    "https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?w=400",
+                    "https://images.unsplash.com/photo-1586880244386-8b3e34c8382c?w=400",
+                    "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?w=400"
+                ],
+                description: "Medium check-in suitcase with premium finish",
+                rating: 4.4,
+                reviews: 456,
+                discount: 79,
+                offers: ["Bank Offer"],
+                inStock: true
+            },
+            {
+                id: 14, 
+                name: "Programming Book", 
+                price: 899, 
+                originalPrice: 1299,
+                category: "books", 
+                brand: "Tech Publications",
+                images: [
+                    "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400",
+                    "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400",
+                    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400"
+                ],
+                description: "Complete guide to modern programming",
+                rating: 4.7,
+                reviews: 890,
+                discount: 30,
+                offers: ["Special Price"],
+                inStock: true
+            },
+            {
+                id: 15, 
+                name: "Yoga Mat", 
+                price: 799, 
+                originalPrice: 1199,
+                category: "sports", 
+                brand: "FitLife",
+                images: [
+                    "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400",
+                    "https://images.unsplash.com/photo-1506629905607-d9b1b2e3d3b1?w=400",
+                    "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400"
+                ],
+                description: "Premium yoga mat with anti-slip surface",
+                rating: 4.5,
+                reviews: 567,
+                discount: 33,
+                offers: ["Hot Deal"],
+                inStock: true
+            }
+        ];
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            products = [...sampleProducts];
+            filteredProducts = [...products];
+            loadProducts();
+            loadTrendingProducts();
+            updateCartCount();
+            updateWishlistCount();
+            
+            // Check if user is logged in
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                isLoggedIn = true;
+                updateAuthUI();
+            }
+            
+            // Load cart and wishlist from localStorage
+            const savedCart = localStorage.getItem('cart');
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+                updateCartCount();
+            }
+            
+            const savedWishlist = localStorage.getItem('wishlist');
+            if (savedWishlist) {
+                wishlist = JSON.parse(savedWishlist);
+                updateWishlistCount();
+            }
+        });
+
+        // Navigation Functions
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(sectionName + 'Section').style.display = 'block';
+            
+            if (sectionName === 'products') {
+                applyFilters();
+            }
+        }
+
+        // Modal Functions
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Product Functions
+        function loadProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            
+            filteredProducts.forEach(product => {
+                const productCard = createProductCard(product);
+                grid.appendChild(productCard);
+            });
+            
+            updateProductCount();
+        }
+
+        function createProductCard(product) {
+            const discountPercent = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+            const isInWishlist = wishlist.some(item => item.id === product.id);
+            
+            const card = document.createElement('div');
+            card.className = 'col-md-6 col-lg-4 col-xl-3';
+            card.innerHTML = `
+                <div class="product-card bg-white rounded-lg shadow-sm h-100">
+                    <div class="product-image-container">
+                        <div class="product-images" id="images-${product.id}">
+                            ${product.images.map(img => `<img src="${img}" alt="${product.name}" class="product-image">`).join('')}
+                        </div>
+                        <button class="image-nav prev" onclick="changeImage(${product.id}, -1)">❮</button>
+                        <button class="image-nav next" onclick="changeImage(${product.id}, 1)">❯</button>
+                        <div class="image-indicators">
+                            ${product.images.map((_, index) => `<div class="indicator ${index === 0 ? 'active' : ''}" onclick="goToImage(${product.id}, ${index})"></div>`).join('')}
+                        </div>
+                        <div class="discount-badge">${discountPercent}% OFF</div>
+                        ${product.offers.map(offer => `<div class="offer-badge ${getOfferClass(offer)}">${offer}</div>`).join('')}
+                        <button class="wishlist-btn ${isInWishlist ? 'active' : ''}" onclick="toggleWishlistItem(${product.id})">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-3">
+                        <h5 class="font-bold mb-1">${product.name}</h5>
+                        <p class="text-muted small mb-1">${product.brand}</p>
+                        <div class="rating mb-2">
+                            <span class="stars">${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5-Math.floor(product.rating))}</span>
+                            <span class="text-muted">(${product.rating})</span>
+                        </div>
+                        <p class="text-muted small mb-2">${product.description}</p>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="h5 mb-0 me-2">₹${product.price}</span>
+                            <span class="text-muted text-decoration-line-through">₹${product.originalPrice}</span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button onclick="viewProduct(${product.id})" class="btn btn-outline-primary btn-sm flex-fill">View</button>
+                            <button onclick="addToCart(${product.id})" class="btn btn-success btn-sm flex-fill">Add</button>
+                            <button onclick="buyNow(${product.id})" class="btn btn-primary btn-sm flex-fill">Buy Now</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Initialize image index
+            currentImageIndex[product.id] = 0;
+            
+            return card;
+        }
+
+        function getOfferClass(offer) {
+            switch(offer) {
+                case 'Special Price': return 'special-price';
+                case 'Hot Deal': return 'hot-deal';
+                case 'Bank Offer': return 'bank-offer';
+                case 'Buy More, Save More': return 'buy-more';
+                default: return 'special-price';
+            }
+        }
+
+        function changeImage(productId, direction) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const currentIndex = currentImageIndex[productId] || 0;
+            const newIndex = (currentIndex + direction + product.images.length) % product.images.length;
+            
+            currentImageIndex[productId] = newIndex;
+            
+            const imagesContainer = document.getElementById(`images-${productId}`);
+            const indicators = imagesContainer.parentElement.querySelectorAll('.indicator');
+            
+            imagesContainer.style.transform = `translateX(-${newIndex * 100}%)`;
+            
+            indicators.forEach((indicator, index) => {
+                indicator.classList.toggle('active', index === newIndex);
+            });
+        }
+
+        function goToImage(productId, index) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            currentImageIndex[productId] = index;
+            
+            const imagesContainer = document.getElementById(`images-${productId}`);
+            const indicators = imagesContainer.parentElement.querySelectorAll('.indicator');
+            
+            imagesContainer.style.transform = `translateX(-${index * 100}%)`;
+            
+            indicators.forEach((indicator, idx) => {
+                indicator.classList.toggle('active', idx === index);
+            });
+        }
+
+        function viewProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const discountPercent = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+            
+            document.getElementById('productDetail').innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="product-detail-images">
+                            <img id="mainProductImage" src="${product.images[0]}" alt="${product.name}" class="main-image">
+                            <div class="thumbnail-images">
+                                ${product.images.map((img, index) => `
+                                    <img src="${img}" alt="${product.name}" class="thumbnail ${index === 0 ? 'active' : ''}" 
+                                         onclick="changeMainImage('${img}', ${index})">
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h2 class="h3 mb-2">${product.name}</h2>
+                        <p class="text-muted mb-2">${product.brand}</p>
+                        <div class="rating mb-3">
+                            <span class="stars h5">${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5-Math.floor(product.rating))}</span>
+                            <span class="text-muted">(${product.rating}) ${product.reviews} reviews</span>
+                        </div>
+                        <p class="mb-3">${product.description}</p>
+                        
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="h3 text-success me-3">₹${product.price}</span>
+                                <span class="text-muted text-decoration-line-through me-2">₹${product.originalPrice}</span>
+                                <span class="badge bg-danger">${discountPercent}% OFF</span>
+                            </div>
+                            <div class="mb-3">
+                                ${product.offers.map(offer => `<span class="badge bg-primary me-1">${offer}</span>`).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Quantity:</label>
+                            <select id="quantity" class="form-select" style="width: 100px; display: inline-block;">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                            </select>
+                        </div>
+                        
+                        <div class="d-flex gap-3 mb-4">
+                            <button onclick="addToCart(${product.id})" class="btn btn-success flex-fill">
+                                <i class="fas fa-shopping-cart me-2"></i>Add to Cart
+                            </button>
+                            <button onclick="buyNow(${product.id})" class="btn btn-primary flex-fill">
+                                <i class="fas fa-bolt me-2"></i>Buy Now
+                            </button>
+                        </div>
+                        
+                        <div class="bg-light p-3 rounded">
+                            <h5 class="mb-2">🚚 Delivery Information</h5>
+                            <ul class="list-unstyled mb-0 small">
+                                <li>• Free delivery on orders above ₹500</li>
+                                <li>• Cash on Delivery available</li>
+                                <li>• 7-day return policy</li>
+                                <li>• Secure payment options</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            showModal('productModal');
+        }
+
+        function changeMainImage(imageSrc, index) {
+            document.getElementById('mainProductImage').src = imageSrc;
+            document.querySelectorAll('.thumbnail').forEach((thumb, idx) => {
+                thumb.classList.toggle('active', idx === index);
+            });
+        }
+
+        function addToCart(productId) {
+            if (!isLoggedIn) {
+                showNotification('Please login to add items to cart!', 'error');
+                showModal('loginModal');
+                return;
+            }
+            
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({...product, quantity: 1});
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            showNotification('Product added to cart!', 'success');
+        }
+
+        function buyNow(productId) {
+            addToCart(productId);
+            toggleCart();
+        }
+
+        // Wishlist Functions
+        function toggleWishlistItem(productId) {
+            if (!isLoggedIn) {
+                showNotification('Please login to add items to wishlist!', 'error');
+                showModal('loginModal');
+                return;
+            }
+            
+            const product = products.find(p => p.id === productId);
+            const existingIndex = wishlist.findIndex(item => item.id === productId);
+            
+            if (existingIndex > -1) {
+                wishlist.splice(existingIndex, 1);
+                showNotification('Removed from wishlist!', 'success');
+            } else {
+                wishlist.push(product);
+                showNotification('Added to wishlist!', 'success');
+            }
+            
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            updateWishlistCount();
+            loadProducts(); // Refresh to update wishlist buttons
+        }
+
+        function toggleWishlist() {
+            if (!isLoggedIn) {
+                showNotification('Please login to view wishlist!', 'error');
+                showModal('loginModal');
+                return;
+            }
+            
+            loadWishlistItems();
+            showModal('wishlistModal');
+        }
+
+        function loadWishlistItems() {
+            const wishlistItemsDiv = document.getElementById('wishlistItems');
+            
+            if (wishlist.length === 0) {
+                wishlistItemsDiv.innerHTML = '<p class="text-muted text-center py-4">Your wishlist is empty</p>';
+                return;
+            }
+            
+            wishlistItemsDiv.innerHTML = '';
+            
+            wishlist.forEach(item => {
+                const wishlistItem = document.createElement('div');
+                wishlistItem.className = 'row align-items-center p-3 border-bottom';
+                wishlistItem.innerHTML = `
+                    <div class="col-md-2">
+                        <img src="${item.images[0]}" alt="${item.name}" class="img-fluid rounded">
+                    </div>
+                    <div class="col-md-6">
+                        <h5>${item.name}</h5>
+                        <p class="text-muted">${item.brand}</p>
+                        <p class="h5 text-success">₹${item.price}</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button onclick="addToCart(${item.id})" class="btn btn-success me-2">Add to Cart</button>
+                        <button onclick="toggleWishlistItem(${item.id}); loadWishlistItems();" class="btn btn-outline-danger">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                wishlistItemsDiv.appendChild(wishlistItem);
+            });
+        }
+
+        function updateWishlistCount() {
+            document.getElementById('wishlistCount').textContent = wishlist.length;
+        }
+
+        // Cart Functions
+        function toggleCart() {
+            if (!isLoggedIn) {
+                showNotification('Please login to view cart!', 'error');
+                showModal('loginModal');
+                return;
+            }
+            
+            loadCartItems();
+            showModal('cartModal');
+        }
+
+        function loadCartItems() {
+            const cartItemsDiv = document.getElementById('cartItems');
+            const cartTotalSpan = document.getElementById('cartTotal');
+            
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<p class="text-muted text-center py-4">Your cart is empty</p>';
+                cartTotalSpan.textContent = '0';
+                return;
+            }
+            
+            let total = 0;
+            cartItemsDiv.innerHTML = '';
+            
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'row align-items-center p-3 border-bottom';
+                cartItem.innerHTML = `
+                    <div class="col-md-2">
+                        <img src="${item.images[0]}" alt="${item.name}" class="img-fluid rounded">
+                    </div>
+                    <div class="col-md-5">
+                        <h5>${item.name}</h5>
+                        <p class="text-muted">${item.brand}</p>
+                        <p class="h6">₹${item.price} x ${item.quantity}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="btn btn-outline-secondary btn-sm">-</button>
+                            <span class="mx-3">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="btn btn-outline-secondary btn-sm">+</button>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <button onclick="removeFromCart(${item.id})" class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                cartItemsDiv.appendChild(cartItem);
+            });
+            
+            cartTotalSpan.textContent = total;
+        }
+
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    loadCartItems();
+                    updateCartCount();
+                }
+            }
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            loadCartItems();
+            updateCartCount();
+            showNotification('Item removed from cart!', 'success');
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        // Filter Functions
+        function applyFilters() {
+            let filtered = [...sampleProducts];
+            
+            // Category filter
+            const selectedCategories = Array.from(document.querySelectorAll('input[type="checkbox"][id^="cat-"]:checked'))
+                .map(cb => cb.value);
+            if (selectedCategories.length > 0) {
+                filtered = filtered.filter(p => selectedCategories.includes(p.category));
+            }
+            
+            // Brand filter
+            const selectedBrands = Array.from(document.querySelectorAll('input[type="checkbox"][id^="brand-"]:checked'))
+                .map(cb => cb.value);
+            if (selectedBrands.length > 0) {
+                filtered = filtered.filter(p => selectedBrands.includes(p.brand));
+            }
+            
+            // Price range filter
+            const selectedPriceRange = document.querySelector('input[name="priceRange"]:checked');
+            if (selectedPriceRange) {
+                const [min, max] = selectedPriceRange.value.split('-').map(Number);
+                filtered = filtered.filter(p => p.price >= min && p.price <= max);
+            }
+            
+            // Custom price filter
+            const minPrice = document.getElementById('minPrice').value;
+            const maxPrice = document.getElementById('maxPrice').value;
+            if (minPrice) {
+                filtered = filtered.filter(p => p.price >= parseInt(minPrice));
+            }
+            if (maxPrice) {
+                filtered = filtered.filter(p => p.price <= parseInt(maxPrice));
+            }
+            
+            // Discount filter
+            const selectedDiscounts = Array.from(document.querySelectorAll('input[type="checkbox"][id^="discount-"]:checked'))
+                .map(cb => parseInt(cb.value));
+            if (selectedDiscounts.length > 0) {
+                filtered = filtered.filter(p => {
+                    const discount = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+                    return selectedDiscounts.some(d => discount >= d);
+                });
+            }
+            
+            // Rating filter
+            const selectedRating = document.querySelector('input[name="rating"]:checked');
+            if (selectedRating) {
+                const minRating = parseInt(selectedRating.value);
+                filtered = filtered.filter(p => p.rating >= minRating);
+            }
+            
+            // Offers filter
+            const selectedOffers = Array.from(document.querySelectorAll('input[type="checkbox"][id^="offer-"]:checked'))
+                .map(cb => cb.value);
+            if (selectedOffers.length > 0) {
+                filtered = filtered.filter(p => p.offers.some(offer => selectedOffers.includes(offer)));
+            }
+            
+            filteredProducts = filtered;
+            loadProducts();
+        }
+
+        function applyPriceFilter() {
+            applyFilters();
+        }
+
+        function clearAllFilters() {
+            // Clear all checkboxes and radio buttons
+            document.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(input => {
+                input.checked = false;
+            });
+            
+            // Clear price inputs
+            document.getElementById('minPrice').value = '';
+            document.getElementById('maxPrice').value = '';
+            
+            // Reset filtered products
+            filteredProducts = [...sampleProducts];
+            loadProducts();
+        }
+
+        function sortProducts(sortBy) {
+            switch(sortBy) {
+                case 'price-low':
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-high':
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                    break;
+                case 'rating':
+                    filteredProducts.sort((a, b) => b.rating - a.rating);
+                    break;
+                case 'discount':
+                    filteredProducts.sort((a, b) => {
+                        const discountA = ((a.originalPrice - a.price) / a.originalPrice) * 100;
+                        const discountB = ((b.originalPrice - b.price) / b.originalPrice) * 100;
+                        return discountB - discountA;
+                    });
+                    break;
+                case 'newest':
+                    filteredProducts.sort((a, b) => b.id - a.id);
+                    break;
+                default:
+                    filteredProducts = [...sampleProducts];
+            }
+            loadProducts();
+        }
+
+        function updateProductCount() {
+            document.getElementById('productCount').textContent = filteredProducts.length;
+            document.getElementById('totalProducts').textContent = sampleProducts.length;
+        }
+
+        // Trending Products
+        function loadTrendingProducts() {
+            const trendingContainer = document.getElementById('trendingProducts');
+            const trending = sampleProducts.slice(0, 8); // Get first 8 products
+            
+            // Create carousel items (4 products per slide)
+            const slides = [];
+            for (let i = 0; i < trending.length; i += 4) {
+                const slideProducts = trending.slice(i, i + 4);
+                slides.push(slideProducts);
+            }
+            
+            trendingContainer.innerHTML = slides.map((slide, index) => `
+                <div class="carousel-item ${index === 0 ? 'active' : ''}">
+                    <div class="row g-4">
+                        ${slide.map(product => `
+                            <div class="col-md-3">
+                                <div class="product-card bg-white rounded-lg shadow-sm h-100">
+                                    <div class="product-image-container" style="height: 200px;">
+                                        <img src="${product.images[0]}" alt="${product.name}" class="product-image">
+                                        <div class="discount-badge">${Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF</div>
+                                    </div>
+                                    <div class="p-3">
+                                        <h6 class="font-bold mb-1">${product.name}</h6>
+                                        <p class="text-muted small mb-1">${product.brand}</p>
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="h6 mb-0 me-2">₹${product.price}</span>
+                                            <span class="text-muted text-decoration-line-through small">₹${product.originalPrice}</span>
+                                        </div>
+                                        <button onclick="addToCart(${product.id})" class="btn btn-success btn-sm w-100">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Authentication Functions
+        function register(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const phone = document.getElementById('regPhone').value;
+            const password = document.getElementById('regPassword').value;
+            
+            // Store pending registration
+            pendingRegistration = { name, email, phone, password };
+            
+            // Generate and show OTP
+            const otp = Math.floor(100000 + Math.random() * 900000);
+            localStorage.setItem('generatedOTP', otp);
+            
+            showNotification(`OTP sent to ${phone}: ${otp}`, 'success');
+            closeModal('registerModal');
+            showModal('otpModal');
+        }
+
+        function verifyOTP(event) {
+            event.preventDefault();
+            
+            const enteredOTP = document.getElementById('otpInput').value;
+            const generatedOTP = localStorage.getItem('generatedOTP');
+            
+            if (enteredOTP === generatedOTP) {
+                // Complete registration
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const newUser = {
+                    id: Date.now(),
+                    ...pendingRegistration,
+                    isAdmin: pendingRegistration.email === 'Rahulpandit.vgu2025@gmail.com'
+                };
+                
+                users.push(newUser);
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                currentUser = newUser;
+                isLoggedIn = true;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                closeModal('otpModal');
+                updateAuthUI();
+                showNotification('Registration successful!', 'success');
+            } else {
+                showNotification('Invalid OTP. Please try again.', 'error');
+            }
+        }
+
+        function login(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                isLoggedIn = true;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                closeModal('loginModal');
+                updateAuthUI();
+                showNotification('Login successful!', 'success');
+            } else {
+                showNotification('Invalid credentials!', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            isLoggedIn = false;
+            localStorage.removeItem('currentUser');
+            updateAuthUI();
+            showNotification('Logged out successfully!', 'success');
+        }
+
+        function updateAuthUI() {
+            const authButtons = document.getElementById('authButtons');
+            const userMenu = document.getElementById('userMenu');
+            const adminBtn = document.getElementById('adminBtn');
+            
+            if (isLoggedIn) {
+                authButtons.style.display = 'none';
+                userMenu.style.display = 'block';
+                document.getElementById('userName').textContent = currentUser.name;
+                
+                if (currentUser.isAdmin) {
+                    adminBtn.style.display = 'inline-block';
+                }
+            } else {
+                authButtons.style.display = 'block';
+                userMenu.style.display = 'none';
+            }
+        }
+
+        function resendOTP() {
+            const otp = Math.floor(100000 + Math.random() * 900000);
+            localStorage.setItem('generatedOTP', otp);
+            showNotification(`New OTP sent: ${otp}`, 'success');
+        }
+
+        // Checkout Functions
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                showNotification('Your cart is empty!', 'error');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('checkoutTotal').textContent = total;
+            
+            closeModal('cartModal');
+            showModal('checkoutModal');
+            
+            // Add payment method change listener
+            document.querySelectorAll('input[name="payment"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const upiDetails = document.getElementById('upiDetails');
+                    if (this.value === 'upi') {
+                        upiDetails.style.display = 'block';
+                    } else {
+                        upiDetails.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        function placeOrder() {
+            const address = document.getElementById('deliveryAddress').value;
+            const paymentMethod = document.querySelector('input[name="payment"]:checked');
+            
+            if (!address) {
+                showNotification('Please enter delivery address!', 'error');
+                return;
+            }
+            
+            if (!paymentMethod) {
+                showNotification('Please select payment method!', 'error');
+                return;
+            }
+            
+            // Simulate order processing
+            const orderId = 'ORD' + Date.now();
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Save order
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            orders.push({
+                id: orderId,
+                userId: currentUser.id,
+                items: [...cart],
+                total: total,
+                address: address,
+                paymentMethod: paymentMethod.value,
+                status: 'Processing',
+                date: new Date().toISOString()
+            });
+            localStorage.setItem('orders', JSON.stringify(orders));
+            
+            // Clear cart
+            cart = [];
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            
+            closeModal('checkoutModal');
+            showNotification(`Order placed successfully! Order ID: ${orderId}`, 'success');
+        }
+
+        // Voice Search
+        function startVoiceSearch() {
+            if ('webkitSpeechRecognition' in window) {
+                const recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+                
+                recognition.onstart = function() {
+                    showNotification('Listening...', 'success');
+                };
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('searchInput').value = transcript;
+                    searchProducts(transcript);
+                };
+                
+                recognition.onerror = function(event) {
+                    showNotification('Voice search error. Please try again.', 'error');
+                };
+                
+                recognition.start();
+            } else {
+                showNotification('Voice search not supported in this browser.', 'error');
+            }
+        }
+
+        function searchProducts(query) {
+            const searchResults = sampleProducts.filter(product => 
+                product.name.toLowerCase().includes(query.toLowerCase()) ||
+                product.description.toLowerCase().includes(query.toLowerCase()) ||
+                product.brand.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            filteredProducts = searchResults;
+            loadProducts();
+            showSection('products');
+            showNotification(`Found ${searchResults.length} products for "${query}"`, 'success');
+        }
+
+        // Admin Functions
+        function showAdminPanel() {
+            if (!currentUser || !currentUser.isAdmin) {
+                showNotification('Access denied!', 'error');
+                return;
+            }
+            
+            document.getElementById('adminPanel').style.display = 'block';
+            loadAdminProducts();
+        }
+
+        function hideAdminPanel() {
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+
+        function addProduct(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('productName').value;
+            const price = parseInt(document.getElementById('productPrice').value);
+            const originalPrice = parseInt(document.getElementById('productOriginalPrice').value);
+            const category = document.getElementById('productCategory').value;
+            const brand = document.getElementById('productBrand').value;
+            const description = document.getElementById('productDescription').value;
+            const image1 = document.getElementById('productImage1').value;
+            const image2 = document.getElementById('productImage2').value;
+            const image3 = document.getElementById('productImage3').value;
+            
+            const images = [image1];
+            if (image2) images.push(image2);
+            if (image3) images.push(image3);
+            
+            const newProduct = {
+                id: Date.now(),
+                name,
+                price,
+                originalPrice,
+                category,
+                brand,
+                description,
+                images,
+                rating: 4.0 + Math.random(),
+                reviews: Math.floor(Math.random() * 1000) + 100,
+                discount: Math.round(((originalPrice - price) / originalPrice) * 100),
+                offers: ['Special Price'],
+                inStock: true
+            };
+            
+            sampleProducts.push(newProduct);
+            products = [...sampleProducts];
+            filteredProducts = [...sampleProducts];
+            
+            // Reset form
+            event.target.reset();
+            
+            loadProducts();
+            loadAdminProducts();
+            showNotification('Product added successfully!', 'success');
+        }
+
+        function loadAdminProducts() {
+            const list = document.getElementById('adminProductsList');
+            list.innerHTML = '';
+            
+            sampleProducts.forEach(product => {
+                const item = document.createElement('div');
+                item.className = 'border rounded p-2 mb-2';
+                item.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${product.name}</strong><br>
+                            <small class="text-muted">₹${product.price} - ${product.brand} - ${product.category}</small>
+                        </div>
+                        <button onclick="deleteProduct(${product.id})" class="btn btn-danger btn-sm">Delete</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function deleteProduct(productId) {
+            const index = sampleProducts.findIndex(p => p.id === productId);
+            if (index > -1) {
+                sampleProducts.splice(index, 1);
+                products = [...sampleProducts];
+                filteredProducts = [...sampleProducts];
+                loadProducts();
+                loadAdminProducts();
+                showNotification('Product deleted successfully!', 'success');
+            }
+        }
+
+        // Chatbot Functions
+        function toggleChatbot() {
+            const chatWindow = document.getElementById('chatbotWindow');
+            chatWindow.style.display = chatWindow.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            const chatMessages = document.getElementById('chatMessages');
+            
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'bg-primary text-white p-2 rounded mb-2 text-end';
+            userMsg.textContent = message;
+            chatMessages.appendChild(userMsg);
+            
+            // Add bot response
+            setTimeout(() => {
+                const botMsg = document.createElement('div');
+                botMsg.className = 'bg-light p-2 rounded mb-2';
+                botMsg.textContent = getBotResponse(message);
+                chatMessages.appendChild(botMsg);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1000);
+            
+            input.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getBotResponse(message) {
+            const msg = message.toLowerCase();
+            
+            if (msg.includes('hello') || msg.includes('hi')) {
+                return 'Hello! Welcome to PinkShop. How can I help you today?';
+            } else if (msg.includes('product') || msg.includes('item')) {
+                return 'We have a wide range of products including clothing, electronics, home & kitchen, books, sports, and luggage. What are you looking for?';
+            } else if (msg.includes('price') || msg.includes('cost')) {
+                return 'Our products range from ₹299 to ₹2999. You can filter by price range in the products section.';
+            } else if (msg.includes('delivery') || msg.includes('shipping')) {
+                return 'We offer free delivery on orders above ₹500. Cash on delivery is also available!';
+            } else if (msg.includes('return') || msg.includes('refund')) {
+                return 'We have a 7-day return policy. You can return any product within 7 days of delivery.';
+            } else if (msg.includes('payment')) {
+                return 'We accept GPay, PhonePe, Paytm, UPI transfers, and Cash on Delivery.';
+            } else if (msg.includes('discount') || msg.includes('offer')) {
+                return 'We have amazing offers! Up to 84% off on selected items. Check our Hot Deals and Special Price sections.';
+            } else {
+                return 'I understand you need help. Please contact our support team at Rahulpandit.vgu2025@gmail.com or call +91 6200580619 for detailed assistance.';
+            }
+        }
+
+        // Contact Form
+        function submitContact(event) {
+            event.preventDefault();
+            showNotification('Thank you for your message! We will get back to you soon.', 'success');
+            event.target.reset();
+        }
+
+        // Notification System
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchProducts(this.value);
+            }
+        });
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+
+        // Chat input enter key
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97422f80d08a473d',t:'MTc1NjAzMTU0NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
